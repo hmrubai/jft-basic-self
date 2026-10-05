@@ -1954,11 +1954,6 @@ body { padding: 0; }
 
 .session-export-question-table th:nth-child(3),
 .session-export-question-table td:nth-child(3) {
-  width: 130px;
-}
-
-.session-export-question-table th:nth-child(4),
-.session-export-question-table td:nth-child(4) {
   width: 88px;
   text-align: center;
 }
@@ -2041,6 +2036,11 @@ body { padding: 0; }
   font-weight: 700;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
+}
+
+.session-export-choice-fallback {
+  margin-top: 8px;
+  font-weight: 700;
 }
 
 .session-export-inline-image.choice {

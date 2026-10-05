@@ -3539,7 +3539,6 @@ export default function AdminConsoleResultsWorkspace(props) {
                 <tr>
                   <th>ID</th>
                   <th>{t("Question")}</th>
-                  <th>{t("Correct Answer")}</th>
                   <th>{t("Correct %")}</th>
                 </tr>
               </thead>
@@ -3586,17 +3585,18 @@ export default function AdminConsoleResultsWorkspace(props) {
                             </li>
                           ))}
                         </ol>
-                      ) : null}
-                    </td>
-                    <td>
-                      <div>{row.correct}</div>
-                      {row.correctImage ? (
-                        <img
-                          src={row.correctImage}
-                          alt={`Correct answer ${row.qid}`}
-                          className="session-export-inline-image answer"
-                        />
-                      ) : null}
+                      ) : (
+                        <div className="session-export-choice-fallback">
+                          <div>{t("Correct Answer")}: {row.correct}</div>
+                          {row.correctImage ? (
+                            <img
+                              src={row.correctImage}
+                              alt={`Correct answer ${row.qid}`}
+                              className="session-export-inline-image answer"
+                            />
+                          ) : null}
+                        </div>
+                      )}
                     </td>
                     <td className={row.rate < sessionDetailPassRate ? "attempt-score-detail-below-pass" : ""}>
                       {(row.rate * 100).toFixed(1)}%
@@ -3605,7 +3605,7 @@ export default function AdminConsoleResultsWorkspace(props) {
                 ))}
                 {!sessionQuestionExportRows.length ? (
                   <tr>
-                    <td colSpan={4}>{t("No question data available.")}</td>
+                    <td colSpan={3}>{t("No question data available.")}</td>
                   </tr>
                 ) : null}
               </tbody>
