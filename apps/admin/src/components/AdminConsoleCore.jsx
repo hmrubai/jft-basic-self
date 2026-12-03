@@ -8289,19 +8289,20 @@ function openDailyRecordModal(record = null, recordDate = "") {
   async function fetchStudentAttempts(studentId) {
     if (!studentId) return { list: [], hydratedQuestions: {}, rankMap: {} };
     setStudentAttemptsMsg("Loading...");
-    let { data, error } = await supabase
-      .from("attempts")
-      .select("id, student_id, display_name, student_code, test_version, test_session_id, correct, total, score_rate, started_at, created_at, ended_at, answers_json, tab_left_count")
-      .eq("student_id", studentId)
-      .order("created_at", { ascending: false })
-      .limit(200);
-    if (error && isMissingTabLeftCountError(error)) {
-      ({ data, error } = await supabase
+    // Page instead of capping: long-enrolled students have 400+ attempts, and a fixed
+    // limit silently dropped their oldest categories from the Daily Test summary.
+    const fetchAttemptPages = (columns) => fetchAllPages((offset, pageSize) => (
+      supabase
         .from("attempts")
-        .select("id, student_id, display_name, student_code, test_version, test_session_id, correct, total, score_rate, started_at, created_at, ended_at, answers_json")
+        .select(columns)
         .eq("student_id", studentId)
         .order("created_at", { ascending: false })
-        .limit(200));
+        .order("id", { ascending: false })
+        .range(offset, offset + pageSize - 1)
+    ));
+    let { data, error } = await fetchAttemptPages("id, student_id, display_name, student_code, test_version, test_session_id, correct, total, score_rate, started_at, created_at, ended_at, answers_json, tab_left_count");
+    if (error && isMissingTabLeftCountError(error)) {
+      ({ data, error } = await fetchAttemptPages("id, student_id, display_name, student_code, test_version, test_session_id, correct, total, score_rate, started_at, created_at, ended_at, answers_json"));
     }
     if (error) {
       console.error("student attempts fetch error:", error);
